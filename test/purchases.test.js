@@ -78,7 +78,7 @@ function fakeDeps(state = {}) {
 
 test("catalog: one-time products only", () => {
   const { CATALOG } = require("../services/storeCatalog");
-  assert.deepEqual(Object.keys(CATALOG).sort(), ["gems_120", "gems_40", "premium_adventure_lifetime", "remove_ads"]);
+  assert.deepEqual(Object.keys(CATALOG).sort(), ["gems_120", "gems_40", "mathsprint.plus", "premium_adventure_lifetime", "remove_ads"]);
   assert.ok(Object.values(CATALOG).every((p) => p.kind === "entitlement" || p.kind === "consumable"));
 });
 
@@ -138,14 +138,14 @@ test("unlocks become entitlements and follow the store account", async () => {
   reset();
   c.hooks.verifyDeps = fakeDeps();
   c.hooks.acknowledge = async () => true;
-  const r = await call(c.verifyPurchase, { authUser: user("a"), body: { platform: "android", productId: "premium_adventure_lifetime", purchaseToken: "tokP" } });
+  const r = await call(c.verifyPurchase, { authUser: user("a"), body: { platform: "android", productId: "mathsprint.plus", purchaseToken: "tokP" } });
   assert.equal(r.body.premium, true);
   assert.equal(r.body.removeAds, false);
   const r2 = await call(c.verifyPurchase, { authUser: user("a"), body: { platform: "android", productId: "remove_ads", purchaseToken: "tokR" } });
   assert.equal(r2.body.removeAds, true);
   assert.equal((await entitlementsFor("a")).premium, true);
   // Restoring on a new profile moves the unlock there.
-  const moved = await call(c.verifyPurchase, { authUser: user("b"), body: { platform: "android", productId: "premium_adventure_lifetime", purchaseToken: "tokP" } });
+  const moved = await call(c.verifyPurchase, { authUser: user("b"), body: { platform: "android", productId: "mathsprint.plus", purchaseToken: "tokP" } });
   assert.equal(moved.body.premium, true);
   assert.equal((await entitlementsFor("a")).premium, false);
 });

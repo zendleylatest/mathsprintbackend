@@ -10,7 +10,8 @@ Create these with exactly these ids on every store you ship to.
 
 | Product id | Type | Gives |
 | --- | --- | --- |
-| `premium_adventure_lifetime` | Non-consumable | MathSprint Plus (the app's one-time premium unlock) |
+| `premium_adventure_lifetime` | Non-consumable | MathSprint Plus on Google Play |
+| `mathsprint.plus` | Non-consumable | MathSprint Plus on the App Store and Amazon |
 | `remove_ads` | Non-consumable | No ads between games (rewarded ads stay) |
 | `gems_40` | Consumable | 40 gems |
 | `gems_120` | Consumable | 120 gems |

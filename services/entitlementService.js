@@ -8,7 +8,13 @@ const RECHECK_AFTER_MS = 24 * 60 * 60 * 1000;
 async function entitlementsFor(userId) {
   const rows = await Purchase.find({ userId, kind: "entitlement", status: "active" }).lean();
   const has = (name) => rows.some((r) => r.entitlement === name);
-  return { premium: has("premium"), removeAds: has("removeAds") };
+  const premiumRow = rows.find((r) => r.entitlement === "premium");
+  return {
+    premium: has("premium"),
+    removeAds: has("removeAds"),
+    // Which store sold it: the app tells the player where to manage it.
+    premiumPlatform: premiumRow ? premiumRow.platform : null,
+  };
 }
 
 /** Gem packs bought and verified but not yet credited by the app. */

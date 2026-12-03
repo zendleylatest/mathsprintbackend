@@ -104,12 +104,18 @@ async function appleAuthService({ identity_token, email, full_name }, User, setU
   const userEmail = claims.email || email || fallbackEmail;
   const fullName = (full_name || "").trim();
 
+  // A stored name that is empty, or only the first part of the email, is a
+  // placeholder: replace it as soon as Apple shares the real name.
+  const emailPrefix = (e) => String(e || "").split("@")[0].toLowerCase();
+  const isPlaceholderName = (u) =>
+    !u.name || u.name.trim().toLowerCase() === emailPrefix(u.email) || u.name === "Player";
+
   // 3. Look up by Apple user ID first (most reliable)
   let user = await User.findOne({ appleId: appleUserId });
 
   if (user) {
     // Update display name if it was missing and Apple is providing it now
-    if (fullName && !user.name) {
+    if (fullName && isPlaceholderName(user)) {
       user.name = fullName;
       await user.save();
     }
@@ -139,7 +145,7 @@ async function appleAuthService({ identity_token, email, full_name }, User, setU
     if (!user.appleId) {
       user.appleId = appleUserId;
     }
-    if (fullName && !user.name) {
+    if (fullName && isPlaceholderName(user)) {
       user.name = fullName;
     }
     await user.save();
@@ -155,7 +161,8 @@ async function appleAuthService({ identity_token, email, full_name }, User, setU
 
   // 5. Create a new Apple user
   user = await User.create({
-    name: fullName || userEmail.split("@")[0],
+    // Apple shares the name only the first time; never show an email prefix.
+    name: fullName || "Player",
     email: userEmail,
     appleId: appleUserId,
     emailVerified: true, // Apple has already verified it
